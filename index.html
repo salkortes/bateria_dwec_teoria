@@ -1,0 +1,4875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batería DWEC -(ง ͡° ͜ʖ ͡°)ง</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            background: rgba(0, 255, 0, 0.05);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #ffb000;
+            font-size: 1.2rem;
+            text-shadow: 0 0 5px #ffb000;
+        }
+
+        .block {
+            margin-bottom: 30px;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .block-header {
+            background: linear-gradient(90deg, rgba(0, 255, 0, 0.2), rgba(0, 255, 0, 0.05));
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .block-header:hover {
+            background: linear-gradient(90deg, rgba(0, 255, 0, 0.3), rgba(0, 255, 0, 0.1));
+            box-shadow: inset 0 0 20px rgba(0, 255, 0, 0.2);
+        }
+
+        .block-title {
+            font-size: 1.5rem;
+            text-shadow: 0 0 5px #00ff00;
+        }
+
+        .block-arrow {
+            font-size: 1.5rem;
+            transition: transform 0.3s;
+        }
+
+        .block-arrow.open {
+            transform: rotate(180deg);
+        }
+
+        .block-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+        }
+
+        .block-content.open {
+            max-height: 3000px;
+            transition: max-height 0.8s ease-in;
+        }
+
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .topic-btn {
+            background: linear-gradient(135deg, rgba(0, 255, 0, 0.1), rgba(0, 255, 0, 0.05));
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .topic-btn:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 0, 0.3), rgba(0, 255, 0, 0.15));
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .topic-number {
+            font-size: 0.9rem;
+            color: #ffb000;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .topic-name {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .topic-count {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .mixed-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        .mixed-btn {
+            background: linear-gradient(135deg, rgba(255, 176, 0, 0.2), rgba(255, 176, 0, 0.05));
+            border: 3px solid #ffb000;
+            color: #ffb000;
+            padding: 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-align: center;
+            text-shadow: 0 0 5px #ffb000;
+        }
+
+        .mixed-btn:hover {
+            background: linear-gradient(135deg, rgba(255, 176, 0, 0.4), rgba(255, 176, 0, 0.2));
+            box-shadow: 0 0 30px rgba(255, 176, 0, 0.6);
+            transform: scale(1.05);
+        }
+
+        .quiz-container {
+            display: none;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .quiz-title {
+            font-size: 1.8rem;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #00ff00;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff00, #00cc00);
+            width: 0%;
+            transition: width 0.3s;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        .question-card {
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            color: #ffb000;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #00ff00;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option:hover {
+            background: rgba(0, 255, 0, 0.1);
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+        }
+
+        .option.selected {
+            background: rgba(0, 255, 0, 0.2);
+            border-color: #00ff00;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+        }
+
+        .option.correct {
+            background: rgba(0, 255, 0, 0.3);
+            border-color: #00ff00;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.7);
+        }
+
+        .option.incorrect {
+            background: rgba(255, 0, 0, 0.3);
+            border-color: #ff0000;
+            color: #ff0000;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #00ff00, #00cc00);
+            border: none;
+            color: #000;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s;
+            display: block;
+            margin: 30px auto;
+        }
+
+        .btn-submit:hover {
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.8);
+            transform: scale(1.05);
+        }
+
+        .btn-submit:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            border: 3px solid #ffb000;
+            border-radius: 10px;
+            background: rgba(255, 176, 0, 0.1);
+            margin-top: 30px;
+        }
+
+        .results h2 {
+            font-size: 2rem;
+            color: #ffb000;
+            text-shadow: 0 0 10px #ffb000;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            font-size: 3rem;
+            color: #00ff00;
+            text-shadow: 0 0 15px #00ff00;
+            margin: 20px 0;
+        }
+
+        .motivational-quote {
+            font-style: italic;
+            color: #ffb000;
+            margin: 30px 0;
+            padding: 20px;
+            border-left: 4px solid #ffb000;
+            background: rgba(255, 176, 0, 0.05);
+            line-height: 1.8;
+        }
+
+        .quote-author {
+            display: block;
+            margin-top: 10px;
+            color: #00ff00;
+            font-size: 0.9rem;
+        }
+
+        .btn-retry {
+            background: linear-gradient(135deg, #ffb000, #ff8800);
+            border: none;
+            color: #000;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+
+        .btn-retry:hover {
+            box-shadow: 0 0 20px rgba(255, 176, 0, 0.8);
+            transform: scale(1.05);
+        }
+
+        .btn-menu {
+            background: linear-gradient(135deg, #00ff00, #00cc00);
+            border: none;
+            color: #000;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+
+        .btn-menu:hover {
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.8);
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .topics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mixed-section {
+                grid-template-columns: 1fr;
+            }
+
+            .question-text {
+                font-size: 1rem;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1> BATERÍA DWEC COMPLETA</h1>
+            <p class="subtitle">400 PREGUNTAS -- LAS MIGAS TAMBIÉN SON PAN - (ง ͡° ͜ʖ ͡°)ง</p>
+        </header>
+
+        <div id="menu" class="menu-container">
+            <!-- BLOQUE CORE -->
+            <div class="block">
+                <div class="block-header" onclick="toggleBlock('core')">
+                    <div>
+                        <div class="block-title">📦 BLOQUE CORE - JAVASCRIPT VANILLA</div>
+                        <div style="color: #888; font-size: 0.9rem; margin-top: 5px;">14 temas • 280 preguntas</div>
+                    </div>
+                    <div class="block-arrow" id="arrow-core">▼</div>
+                </div>
+                <div class="block-content" id="content-core">
+                    <div class="topics-grid" id="core-topics"></div>
+                </div>
+            </div>
+
+            <!-- BLOQUE AVANZADO -->
+            <div class="block">
+                <div class="block-header" onclick="toggleBlock('advanced')">
+                    <div>
+                        <div class="block-title">⚡ BLOQUE AVANZADO - FRAMEWORKS & TOOLS</div>
+                        <div style="color: #888; font-size: 0.9rem; margin-top: 5px;">6 temas • 120 preguntas</div>
+                    </div>
+                    <div class="block-arrow" id="arrow-advanced">▼</div>
+                </div>
+                <div class="block-content" id="content-advanced">
+                    <div class="topics-grid" id="advanced-topics"></div>
+                </div>
+            </div>
+
+            <!-- TESTS MEZCLADOS -->
+            <div class="mixed-section">
+                <button class="mixed-btn" onclick="startMixedTest('core')">
+                    🎲 TEST MEZCLADO CORE<br>
+                    <span style="font-size: 0.9rem; font-weight: normal;">(280 preguntas)</span>
+                </button>
+                <button class="mixed-btn" onclick="startMixedTest('advanced')">
+                    🎲 TEST MEZCLADO AVANZADO<br>
+                    <span style="font-size: 0.9rem; font-weight: normal;">(120 preguntas)</span>
+                </button>
+                <button class="mixed-btn" onclick="startMixedTest('all')">
+                    🔥 TEST MEZCLADO COMPLETO<br>
+                    <span style="font-size: 0.9rem; font-weight: normal;">(400 preguntas)</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="quiz" class="quiz-container">
+            <div class="quiz-header">
+                <h2 class="quiz-title" id="quiz-title"></h2>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress"></div>
+                </div>
+                <p id="progress-text" style="color: #888; margin-top: 10px;">Pregunta 0 de 10</p>
+            </div>
+
+            <div id="questions-container"></div>
+
+            <button class="btn-submit" id="submit-btn" onclick="submitQuiz()">ENVIAR RESPUESTAS</button>
+
+            <div class="results" id="results">
+                <h2>🏆 RESULTADOS</h2>
+                <div class="score" id="score"></div>
+                <div class="motivational-quote" id="quote"></div>
+                <div>
+                    <button class="btn-retry" onclick="retryQuiz()">🔄 REPETIR TEST</button>
+                    <button class="btn-menu" onclick="backToMenu()">🏠 VOLVER AL MENÚ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // BASE DE DATOS DE PREGUNTAS (400 PREGUNTAS)
+        // ============================================
+
+        const questionsDB = {
+            // TEMA 1: Variables, Tipos y Operadores (20 preguntas)
+            "variables-tipos": [
+                {
+                    question: "¿Cuál es la diferencia principal entre var y let?",
+                    options: [
+                        "var tiene scope de función, let tiene scope de bloque",
+                        "var es más rápido que let",
+                        "let no puede ser reasignado",
+                        "No hay diferencia"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué devuelve typeof null?",
+                    options: [
+                        "null",
+                        "undefined",
+                        "object",
+                        "error"
+                    ],
+                    correct: 2
+                },
+                {
+                    question: "¿Cuál de estas declaraciones produce un error en modo estricto?",
+                    options: [
+                        "let x = 5;",
+                        "const y = 10;",
+                        "z = 15;",
+                        "var w = 20;"
+                    ],
+                    correct: 2
+                },
+                {
+                    question: "¿Qué es el hoisting en JavaScript?",
+                    options: [
+                        "El proceso de elevar declaraciones al inicio del scope",
+                        "Una forma de optimizar el código",
+                        "Un error de sintaxis",
+                        "Una función nativa"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué resultado da '5' + 3?",
+                    options: [
+                        "8",
+                        "53",
+                        "Error",
+                        "undefined"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Cuál es el resultado de 5 == '5'?",
+                    options: [
+                        "false",
+                        "true",
+                        "undefined",
+                        "Error"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué diferencia hay entre == y ===?",
+                    options: [
+                        "No hay diferencia",
+                        "=== compara tipo y valor, == solo valor",
+                        "== es más estricto",
+                        "=== no existe"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué valor tiene una variable declarada pero no inicializada?",
+                    options: [
+                        "null",
+                        "0",
+                        "undefined",
+                        "false"
+                    ],
+                    correct: 2
+                },
+                {
+                    question: "¿Qué es la Temporal Dead Zone (TDZ)?",
+                    options: [
+                        "El período entre la declaración con let/const y su inicialización",
+                        "Una zona de memoria temporal",
+                        "Un error de JavaScript",
+                        "No existe ese concepto"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué produce const x = 5; x = 10;?",
+                    options: [
+                        "x vale 10",
+                        "Error en tiempo de ejecución",
+                        "x vale 5",
+                        "undefined"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Cuál es el operador de exponenciación en JS?",
+                    options: [
+                        "^",
+                        "**",
+                        "exp()",
+                        "pow()"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué devuelve typeof NaN?",
+                    options: [
+                        "NaN",
+                        "undefined",
+                        "number",
+                        "error"
+                    ],
+                    correct: 2
+                },
+                {
+                    question: "¿Cuál es el resultado de true + false?",
+                    options: [
+                        "truefalse",
+                        "1",
+                        "0",
+                        "Error"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué hace 'use strict'?",
+                    options: [
+                        "Activa el modo estricto de JavaScript",
+                        "Hace el código más rápido",
+                        "Es un comentario",
+                        "No hace nada"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es coerción de tipos?",
+                    options: [
+                        "Convertir tipos automáticamente",
+                        "Un error de tipos",
+                        "Declarar tipos explícitamente",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cuál es el resultado de [] + []?",
+                    options: [
+                        "[]",
+                        "''",
+                        "undefined",
+                        "Error"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué devuelve typeof undefined?",
+                    options: [
+                        "null",
+                        "object",
+                        "undefined",
+                        "error"
+                    ],
+                    correct: 2
+                },
+                {
+                    question: "¿Cuál es la precedencia del operador &&?",
+                    options: [
+                        "Mayor que ||",
+                        "Menor que ||",
+                        "Igual que ||",
+                        "No tiene precedencia"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué produce let x; console.log(x);?",
+                    options: [
+                        "Error",
+                        "null",
+                        "undefined",
+                        "0"
+                    ],
+                    correct: 2
+                },
+                {
+                    question: "¿Es posible redeclarar una variable con let en el mismo scope?",
+                    options: [
+                        "Sí, siempre",
+                        "No",
+                        "Solo en modo no estricto",
+                        "Solo con const"
+                    ],
+                    correct: 1
+                }
+            ],
+
+            // TEMA 2: Funciones Avanzadas (20 preguntas)
+            "funciones": [
+                {
+                    question: "¿Qué es un closure?",
+                    options: [
+                        "Una función que recuerda su scope léxico",
+                        "Una función cerrada",
+                        "Un tipo de variable",
+                        "Un error"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Las funciones flecha tienen su propio 'this'?",
+                    options: [
+                        "Sí",
+                        "No",
+                        "Solo en modo estricto",
+                        "Depende del contexto"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué hace el método call()?",
+                    options: [
+                        "Llama a una función con un this específico",
+                        "Crea una nueva función",
+                        "Ejecuta código asíncrono",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cuál es la diferencia entre call() y apply()?",
+                    options: [
+                        "No hay diferencia",
+                        "apply() recibe argumentos como array",
+                        "call() es más rápido",
+                        "apply() no existe"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué retorna una función flecha sin llaves explícitas?",
+                    options: [
+                        "undefined",
+                        "La expresión evaluada",
+                        "null",
+                        "Error"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué son los parámetros rest?",
+                    options: [
+                        "Parámetros que descansan",
+                        "Parámetros que recogen múltiples argumentos en un array",
+                        "Parámetros opcionales",
+                        "No existen"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Cuál es la sintaxis del operador spread con arrays?",
+                    options: [
+                        "...",
+                        "***",
+                        "~~~",
+                        ">>>"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace bind()?",
+                    options: [
+                        "Une dos arrays",
+                        "Crea una nueva función con un this fijo",
+                        "Ejecuta la función inmediatamente",
+                        "Elimina una función"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Pueden las funciones flecha usarse como constructores?",
+                    options: [
+                        "Sí",
+                        "No",
+                        "Solo con new",
+                        "Solo en ES6"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué es una IIFE?",
+                    options: [
+                        "Immediately Invoked Function Expression",
+                        "Internal Inline Function Element",
+                        "Invalid Function Expression",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué produce (function() { return 5; })()?",
+                    options: [
+                        "undefined",
+                        "5",
+                        "Error",
+                        "function"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Cuál es el valor de arguments en una función flecha?",
+                    options: [
+                        "Los argumentos de la función",
+                        "undefined",
+                        "Los del scope padre",
+                        "Error"
+                    ],
+                    correct: 2
+                },
+                {
+                    question: "¿Qué es el currying?",
+                    options: [
+                        "Transformar una función de múltiples args en funciones de un arg",
+                        "Un tipo de closure",
+                        "Una función recursiva",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace una función como ciudadano de primera clase?",
+                    options: [
+                        "Puede ser asignada a variables y pasada como argumento",
+                        "Es más importante que otras",
+                        "Se ejecuta primero",
+                        "No existe ese concepto"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es un callback?",
+                    options: [
+                        "Una función pasada como argumento a otra función",
+                        "Una llamada hacia atrás",
+                        "Un tipo de variable",
+                        "Un error"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden las funciones retornar otras funciones?",
+                    options: [
+                        "No",
+                        "Sí",
+                        "Solo en ES6",
+                        "Solo con return explícito"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué es una función pura?",
+                    options: [
+                        "Una función sin efectos secundarios que siempre retorna lo mismo",
+                        "Una función limpia de código",
+                        "Una función sin parámetros",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es una función de orden superior?",
+                    options: [
+                        "Una función que recibe o retorna funciones",
+                        "Una función más importante",
+                        "Una función asíncrona",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Se pueden tener parámetros por defecto en funciones?",
+                    options: [
+                        "No",
+                        "Sí, desde ES6",
+                        "Solo en funciones flecha",
+                        "Solo con var"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué pasa si no retornas nada en una función?",
+                    options: [
+                        "Error",
+                        "null",
+                        "undefined",
+                        "0"
+                    ],
+                    correct: 2
+                }
+            ],
+
+            // TEMA 3: Objetos y Prototipos (20 preguntas)
+            "objetos": [
+                {
+                    question: "¿Cómo se crea un objeto literal?",
+                    options: [
+                        "new Object()",
+                        "{}",
+                        "Object.create()",
+                        "Todas las anteriores"
+                    ],
+                    correct: 3
+                },
+                {
+                    question: "¿Qué hace Object.create()?",
+                    options: [
+                        "Crea un objeto con el prototipo especificado",
+                        "Clona un objeto",
+                        "Crea un array",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es la herencia prototípica?",
+                    options: [
+                        "Herencia basada en clases",
+                        "Herencia basada en prototipos",
+                        "No existe herencia en JS",
+                        "Herencia múltiple"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Cómo se accede al prototipo de un objeto?",
+                    options: [
+                        "obj.prototype",
+                        "obj.__proto__",
+                        "Object.getPrototypeOf(obj)",
+                        "b y c son correctas"
+                    ],
+                    correct: 3
+                },
+                {
+                    question: "¿Qué hace Object.assign()?",
+                    options: [
+                        "Asigna un valor a una variable",
+                        "Copia propiedades de uno o más objetos a otro",
+                        "Crea un nuevo objeto",
+                        "Elimina propiedades"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Las propiedades de un objeto son siempre enumerables?",
+                    options: [
+                        "Sí",
+                        "No, depende de cómo se definan",
+                        "Solo en objetos literales",
+                        "Solo con defineProperty"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué devuelve Object.keys(obj)?",
+                    options: [
+                        "Un array con las claves del objeto",
+                        "Un objeto",
+                        "Las claves como string",
+                        "undefined"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace Object.freeze()?",
+                    options: [
+                        "Congela el objeto, impidiendo modificaciones",
+                        "Detiene la ejecución",
+                        "Crea una copia inmutable",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cuál es la diferencia entre Object.freeze() y Object.seal()?",
+                    options: [
+                        "No hay diferencia",
+                        "seal permite modificar valores, freeze no",
+                        "freeze es más rápido",
+                        "seal no existe"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué es un descriptor de propiedad?",
+                    options: [
+                        "Un objeto que define características de una propiedad",
+                        "El nombre de una propiedad",
+                        "El valor de una propiedad",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Se pueden tener métodos en objetos literales?",
+                    options: [
+                        "No",
+                        "Sí",
+                        "Solo funciones flecha",
+                        "Solo funciones normales"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué es 'this' dentro de un método de objeto?",
+                    options: [
+                        "undefined",
+                        "El objeto que contiene el método",
+                        "Window",
+                        "null"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué hace delete obj.prop?",
+                    options: [
+                        "Establece prop a undefined",
+                        "Elimina la propiedad del objeto",
+                        "Error",
+                        "No hace nada"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué devuelve 'prop' in obj?",
+                    options: [
+                        "El valor de prop",
+                        "true si obj tiene la propiedad prop",
+                        "undefined",
+                        "El tipo de prop"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Pueden los objetos tener símbolos como claves?",
+                    options: [
+                        "No",
+                        "Sí, desde ES6",
+                        "Solo números y strings",
+                        "Solo strings"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué es un getter?",
+                    options: [
+                        "Una función que obtiene valores",
+                        "Una propiedad que se comporta como función al leerla",
+                        "Un tipo de variable",
+                        "No existe"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué es un setter?",
+                    options: [
+                        "Una función que establece valores",
+                        "Una propiedad que ejecuta código al asignarle un valor",
+                        "Un tipo de variable",
+                        "No existe"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Todos los objetos en JS heredan de Object.prototype?",
+                    options: [
+                        "Sí",
+                        "No, se puede crear con Object.create(null)",
+                        "Solo los creados con {}",
+                        "Solo los creados con new"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué hace hasOwnProperty()?",
+                    options: [
+                        "Comprueba si el objeto tiene una propiedad propia",
+                        "Comprueba si el objeto es de tu propiedad",
+                        "Crea una propiedad",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden desestructurarse objetos?",
+                    options: [
+                        "No",
+                        "Sí, desde ES6",
+                        "Solo arrays",
+                        "Solo con Babel"
+                    ],
+                    correct: 1
+                }
+            ],
+
+            // TEMA 4: Clases y POO (20 preguntas)
+            "clases": [
+                {
+                    question: "¿Qué palabra clave se usa para definir una clase?",
+                    options: [
+                        "function",
+                        "class",
+                        "object",
+                        "prototype"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué método se ejecuta al instanciar una clase?",
+                    options: [
+                        "init()",
+                        "create()",
+                        "constructor()",
+                        "new()"
+                    ],
+                    correct: 2
+                },
+                {
+                    question: "¿Cómo se implementa herencia en clases ES6?",
+                    options: [
+                        "extends",
+                        "inherits",
+                        "prototype",
+                        "super"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace super() en una clase hija?",
+                    options: [
+                        "Llama al constructor de la clase padre",
+                        "Crea una superclase",
+                        "Elimina la clase padre",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden definirse métodos estáticos en clases?",
+                    options: [
+                        "No",
+                        "Sí, con la palabra static",
+                        "Solo en funciones constructoras",
+                        "Solo en prototipos"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Cómo se llama a un método estático?",
+                    options: [
+                        "instancia.metodo()",
+                        "Clase.metodo()",
+                        "super.metodo()",
+                        "static.metodo()"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Las clases en JS son azúcar sintáctico sobre prototipos?",
+                    options: [
+                        "Sí",
+                        "No, son totalmente diferentes",
+                        "Solo en ES6",
+                        "Solo en modo estricto"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden las clases tener propiedades privadas?",
+                    options: [
+                        "No",
+                        "Sí, con # delante del nombre",
+                        "Solo con guion bajo _",
+                        "Solo con WeakMap"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Se puede llamar a super en un método no constructor?",
+                    options: [
+                        "No",
+                        "Sí, para llamar métodos de la clase padre",
+                        "Solo en el constructor",
+                        "Super no existe"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué es polimorfismo?",
+                    options: [
+                        "Múltiples formas de un método",
+                        "Muchas clases",
+                        "Herencia múltiple",
+                        "No existe en JS"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden definirse getters y setters en clases?",
+                    options: [
+                        "No",
+                        "Sí",
+                        "Solo getters",
+                        "Solo setters"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Las clases se elevan (hoisting)?",
+                    options: [
+                        "Sí, como funciones",
+                        "No",
+                        "Solo en modo estricto",
+                        "Solo las funciones constructoras"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Puede una clase extender de null?",
+                    options: [
+                        "No",
+                        "Sí",
+                        "Solo en ES6",
+                        "Produce error"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué es encapsulación?",
+                    options: [
+                        "Ocultar detalles internos de implementación",
+                        "Crear cápsulas de código",
+                        "Herencia de clases",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cuál es el operador para verificar instancias?",
+                    options: [
+                        "typeof",
+                        "instanceof",
+                        "is",
+                        "check"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Se puede sobrescribir el constructor en una subclase?",
+                    options: [
+                        "No",
+                        "Sí, pero debe llamar a super()",
+                        "Solo si no hay constructor en la padre",
+                        "Produce error"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué son los métodos de instancia?",
+                    options: [
+                        "Métodos que se llaman sin instanciar",
+                        "Métodos que pertenecen a cada instancia",
+                        "Métodos estáticos",
+                        "No existen"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Pueden las clases implementar interfaces?",
+                    options: [
+                        "Sí, con implements",
+                        "No, JS no tiene interfaces nativas",
+                        "Solo con TypeScript",
+                        "Solo con Babel"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué es un método de clase?",
+                    options: [
+                        "Lo mismo que método estático",
+                        "Un método de instancia",
+                        "Un método privado",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden las clases tener campos de clase?",
+                    options: [
+                        "No",
+                        "Sí, desde propuestas recientes de ES",
+                        "Solo con constructor",
+                        "Solo métodos"
+                    ],
+                    correct: 1
+                }
+            ],
+
+            // TEMA 5: DOM y Selectores (20 preguntas)
+            "dom": [
+                {
+                    question: "¿Qué significa DOM?",
+                    options: [
+                        "Document Object Model",
+                        "Data Object Model",
+                        "Dynamic Object Method",
+                        "Document Oriented Model"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué devuelve document.getElementById()?",
+                    options: [
+                        "Un array de elementos",
+                        "Un elemento o null",
+                        "Siempre un elemento",
+                        "undefined"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué devuelve querySelectorAll()?",
+                    options: [
+                        "Un array",
+                        "Un NodeList",
+                        "Una colección HTML",
+                        "Un elemento"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Cuál es la diferencia entre querySelector y querySelectorAll?",
+                    options: [
+                        "No hay diferencia",
+                        "querySelector devuelve el primero, querySelectorAll todos",
+                        "querySelectorAll es más rápido",
+                        "querySelector no existe"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Cómo se crea un elemento del DOM?",
+                    options: [
+                        "document.createElement()",
+                        "new Element()",
+                        "Element.create()",
+                        "document.newElement()"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace appendChild()?",
+                    options: [
+                        "Añade un hijo al final de un elemento",
+                        "Añade un hijo al principio",
+                        "Elimina un hijo",
+                        "Clona un hijo"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace removeChild()?",
+                    options: [
+                        "Oculta un hijo",
+                        "Elimina un hijo del DOM",
+                        "Desactiva un hijo",
+                        "No existe"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Cómo se accede a los hijos de un elemento?",
+                    options: [
+                        "element.children",
+                        "element.childs",
+                        "element.sons",
+                        "element.getChildren()"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es parentNode?",
+                    options: [
+                        "El nodo padre de un elemento",
+                        "El primer hijo",
+                        "El último hijo",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace innerHTML?",
+                    options: [
+                        "Lee o modifica el HTML interno de un elemento",
+                        "Solo lee HTML",
+                        "Solo modifica HTML",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Es innerHTML seguro contra XSS?",
+                    options: [
+                        "Sí",
+                        "No, puede ejecutar scripts maliciosos",
+                        "Solo en modo estricto",
+                        "Solo con sanitización"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué hace textContent?",
+                    options: [
+                        "Lo mismo que innerHTML pero sin parsear HTML",
+                        "Solo lee texto",
+                        "Solo modifica texto",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cuál es más seguro: innerHTML o textContent?",
+                    options: [
+                        "innerHTML",
+                        "textContent",
+                        "Ambos igual",
+                        "Ninguno"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué hace insertBefore()?",
+                    options: [
+                        "Inserta un elemento antes de otro",
+                        "Inserta un elemento después",
+                        "Inserta al inicio",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es firstChild?",
+                    options: [
+                        "El primer nodo hijo (puede ser texto)",
+                        "El primer elemento hijo",
+                        "El padre",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cuál es la diferencia entre childNodes y children?",
+                    options: [
+                        "No hay diferencia",
+                        "childNodes incluye nodos de texto, children solo elementos",
+                        "children es más rápido",
+                        "childNodes no existe"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué hace cloneNode()?",
+                    options: [
+                        "Clona un nodo",
+                        "Crea un nodo nuevo",
+                        "Copia propiedades",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace setAttribute()?",
+                    options: [
+                        "Establece un atributo en un elemento",
+                        "Obtiene un atributo",
+                        "Elimina un atributo",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden modificarse estilos desde JS?",
+                    options: [
+                        "No",
+                        "Sí, con element.style.propiedad",
+                        "Solo con CSS",
+                        "Solo con clases"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué hace classList.add()?",
+                    options: [
+                        "Añade una clase CSS a un elemento",
+                        "Crea una clase",
+                        "Elimina una clase",
+                        "No existe"
+                    ],
+                    correct: 0
+                }
+            ],
+
+            // TEMA 6: Eventos (20 preguntas)
+            "eventos": [
+                {
+                    question: "¿Cómo se añade un event listener?",
+                    options: [
+                        "element.addEventListener()",
+                        "element.addEvent()",
+                        "element.on()",
+                        "element.listen()"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es el event bubbling?",
+                    options: [
+                        "Los eventos se propagan del hijo al padre",
+                        "Los eventos se propagan del padre al hijo",
+                        "Los eventos no se propagan",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace stopPropagation()?",
+                    options: [
+                        "Detiene la propagación del evento",
+                        "Elimina el evento",
+                        "Previene el comportamiento por defecto",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace preventDefault()?",
+                    options: [
+                        "Previene el comportamiento por defecto del evento",
+                        "Detiene la propagación",
+                        "Elimina el listener",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es event.target?",
+                    options: [
+                        "El elemento que disparó el evento",
+                        "El elemento con el listener",
+                        "El elemento padre",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es event.currentTarget?",
+                    options: [
+                        "El elemento con el listener adjunto",
+                        "El elemento que disparó el evento",
+                        "El elemento padre",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Se puede eliminar un event listener?",
+                    options: [
+                        "No",
+                        "Sí, con removeEventListener()",
+                        "Solo al recargar la página",
+                        "Solo con jQuery"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué es la delegación de eventos?",
+                    options: [
+                        "Añadir listeners a elementos padre en lugar de cada hijo",
+                        "Delegar eventos a otro elemento",
+                        "Eliminar eventos",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cuál es el tercer parámetro de addEventListener?",
+                    options: [
+                        "Un booleano o objeto de opciones para capture/once/passive",
+                        "El evento",
+                        "El elemento",
+                        "No hay tercer parámetro"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es event capturing?",
+                    options: [
+                        "Propagación de eventos del padre al hijo",
+                        "Propagación del hijo al padre",
+                        "No hay propagación",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿En qué orden ocurre: capturing → target → bubbling?",
+                    options: [
+                        "Sí",
+                        "No, es target → capturing → bubbling",
+                        "No, es bubbling → capturing",
+                        "No existe orden"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué tipo de evento es 'click'?",
+                    options: [
+                        "Evento de ratón",
+                        "Evento de teclado",
+                        "Evento de formulario",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué evento se dispara al enviar un formulario?",
+                    options: [
+                        "click",
+                        "submit",
+                        "send",
+                        "form"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué evento se dispara al cambiar un input?",
+                    options: [
+                        "change",
+                        "input",
+                        "modify",
+                        "update"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cuál es la diferencia entre 'input' y 'change'?",
+                    options: [
+                        "input se dispara con cada cambio, change al perder el foco",
+                        "No hay diferencia",
+                        "change es más rápido",
+                        "input no existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es DOMContentLoaded?",
+                    options: [
+                        "Evento que se dispara cuando el DOM está completamente cargado",
+                        "Evento cuando se carga el CSS",
+                        "Evento cuando se cargan las imágenes",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden añadirse múltiples listeners al mismo evento?",
+                    options: [
+                        "No",
+                        "Sí",
+                        "Solo uno a la vez",
+                        "Solo con on-attributes"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué hace event.stopImmediatePropagation()?",
+                    options: [
+                        "Detiene propagación y evita otros listeners del mismo elemento",
+                        "Lo mismo que stopPropagation()",
+                        "Elimina el evento",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Se puede usar 'this' en el handler de un listener?",
+                    options: [
+                        "No",
+                        "Sí, hace referencia al elemento",
+                        "Solo en funciones normales, no en flecha",
+                        "Solo con bind()"
+                    ],
+                    correct: 2
+                },
+                {
+                    question: "¿Qué evento se dispara al hacer hover?",
+                    options: [
+                        "hover",
+                        "mouseover",
+                        "mouseenter",
+                        "b y c son correctas"
+                    ],
+                    correct: 3
+                }
+            ],
+
+            // TEMA 7: Formularios y Validación (20 preguntas)
+            "formularios": [
+                {
+                    question: "¿Cómo se accede al valor de un input?",
+                    options: [
+                        "input.value",
+                        "input.text",
+                        "input.content",
+                        "input.data"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace el atributo 'required'?",
+                    options: [
+                        "Hace obligatorio el campo",
+                        "Valida el formato",
+                        "Oculta el campo",
+                        "No hace nada"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué tipo de input valida emails?",
+                    options: [
+                        "type='email'",
+                        "type='mail'",
+                        "type='e-mail'",
+                        "type='text'"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace el atributo 'pattern'?",
+                    options: [
+                        "Define un patrón regex para validar",
+                        "Da estilo al input",
+                        "Establece el valor por defecto",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace preventDefault() en un evento submit?",
+                    options: [
+                        "Evita que el formulario se envíe",
+                        "Valida el formulario",
+                        "Limpia el formulario",
+                        "No hace nada"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es FormData?",
+                    options: [
+                        "Una API para construir datos de formulario",
+                        "Un tipo de input",
+                        "Una función de validación",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cómo se obtienen todos los inputs de un formulario?",
+                    options: [
+                        "form.elements",
+                        "form.inputs",
+                        "form.fields",
+                        "form.children"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué atributo desactiva la validación HTML5?",
+                    options: [
+                        "novalidate",
+                        "no-validate",
+                        "disableValidation",
+                        "validate='false'"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace checkValidity()?",
+                    options: [
+                        "Comprueba si un formulario/input es válido",
+                        "Valida y envía el formulario",
+                        "Corrige errores",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace setCustomValidity()?",
+                    options: [
+                        "Establece un mensaje de validación personalizado",
+                        "Valida el formulario",
+                        "Limpia validaciones",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cuándo se dispara el evento 'submit'?",
+                    options: [
+                        "Al pulsar el botón submit o Enter en un input",
+                        "Al cambiar un campo",
+                        "Al cargar el formulario",
+                        "Al hacer focus"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué tipo de button NO envía el formulario?",
+                    options: [
+                        "type='button'",
+                        "type='submit'",
+                        "Sin type",
+                        "type='reset'"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace el atributo 'minlength'?",
+                    options: [
+                        "Establece longitud mínima de texto",
+                        "Establece valor mínimo numérico",
+                        "Limita el número de inputs",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace el atributo 'maxlength'?",
+                    options: [
+                        "Establece longitud máxima de texto",
+                        "Establece valor máximo numérico",
+                        "Limita el número de inputs",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Los checkbox tienen value?",
+                    options: [
+                        "No",
+                        "Sí, además de checked",
+                        "Solo tienen checked",
+                        "Solo tienen selected"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Cómo se comprueba si un checkbox está marcado?",
+                    options: [
+                        "checkbox.checked",
+                        "checkbox.selected",
+                        "checkbox.value",
+                        "checkbox.marked"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace form.reset()?",
+                    options: [
+                        "Resetea el formulario a sus valores por defecto",
+                        "Limpia todos los campos",
+                        "Valida el formulario",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden tener name múltiples inputs?",
+                    options: [
+                        "No",
+                        "Sí, útil para radios y checkboxes",
+                        "Solo radios",
+                        "Solo checkboxes"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué atributo relaciona un label con un input?",
+                    options: [
+                        "for",
+                        "input-id",
+                        "target",
+                        "link"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Se puede validar un formulario sin HTML5?",
+                    options: [
+                        "No",
+                        "Sí, con JavaScript",
+                        "Solo con librerías",
+                        "Solo en el servidor"
+                    ],
+                    correct: 1
+                }
+            ],
+
+            // TEMA 8: ES6+ Features (20 preguntas)
+            "es6-features": [
+                {
+                    question: "¿Qué son los template literals?",
+                    options: [
+                        "Strings con backticks que permiten interpolación",
+                        "Plantillas HTML",
+                        "Funciones de string",
+                        "No existen"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cómo se interpola una variable en template literal?",
+                    options: [
+                        "${variable}",
+                        "{{variable}}",
+                        "%variable%",
+                        "#variable#"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es destructuring?",
+                    options: [
+                        "Extraer valores de arrays u objetos en variables",
+                        "Destruir objetos",
+                        "Eliminar propiedades",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cómo se hace destructuring de un objeto?",
+                    options: [
+                        "const { a, b } = obj",
+                        "const [a, b] = obj",
+                        "const a, b = obj",
+                        "const obj = { a, b }"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cómo se hace destructuring de un array?",
+                    options: [
+                        "const [a, b] = arr",
+                        "const { a, b } = arr",
+                        "const a, b = arr",
+                        "const arr = [a, b]"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace el operador spread con arrays?",
+                    options: [
+                        "Expande los elementos del array",
+                        "Junta arrays",
+                        "Crea arrays",
+                        "Elimina elementos"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace [...arr1, ...arr2]?",
+                    options: [
+                        "Concatena los arrays",
+                        "Crea un objeto",
+                        "Resta los arrays",
+                        "Error de sintaxis"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es optional chaining?",
+                    options: [
+                        "Operador ?. para acceder a propiedades sin error si son undefined",
+                        "Una cadena opcional",
+                        "Un tipo de herencia",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace obj?.prop?",
+                    options: [
+                        "Accede a prop si obj existe, sino devuelve undefined",
+                        "Elimina prop",
+                        "Comprueba si prop existe",
+                        "Error de sintaxis"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es nullish coalescing?",
+                    options: [
+                        "Operador ?? que devuelve el operando derecho si el izquierdo es null/undefined",
+                        "Un tipo de validación",
+                        "Un operador matemático",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cuál es la diferencia entre || y ??",
+                    options: [
+                        "|| evalúa falsy values, ?? solo null/undefined",
+                        "No hay diferencia",
+                        "?? no existe",
+                        "|| es más rápido"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Se pueden tener valores por defecto en destructuring?",
+                    options: [
+                        "No",
+                        "Sí, con const { a = 5 } = obj",
+                        "Solo en arrays",
+                        "Solo en objetos"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué es shorthand property?",
+                    options: [
+                        "Sintaxis abreviada { x } en lugar de { x: x }",
+                        "Propiedad corta",
+                        "Propiedad privada",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace { x, y } = obj?",
+                    options: [
+                        "Extrae x e y de obj",
+                        "Crea obj con x e y",
+                        "Comprueba si obj tiene x e y",
+                        "Error"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden los template literals tener múltiples líneas?",
+                    options: [
+                        "No",
+                        "Sí",
+                        "Solo con \\n",
+                        "Solo con +)"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué son los tagged templates?",
+                    options: [
+                        "Templates procesados por una función",
+                        "Templates con etiquetas HTML",
+                        "Templates marcados",
+                        "No existen"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Se puede renombrar en destructuring?",
+                    options: [
+                        "No",
+                        "Sí, con const { old: new } = obj",
+                        "Solo en arrays",
+                        "Solo en funciones"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué hace const { a, ...rest } = obj?",
+                    options: [
+                        "Extrae 'a' y pone el resto en 'rest'",
+                        "Error de sintaxis",
+                        "Copia obj",
+                        "Elimina 'a'"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden desestructurarse parámetros de funciones?",
+                    options: [
+                        "No",
+                        "Sí, function({a, b}) {}",
+                        "Solo arrays",
+                        "Solo objetos"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué hace [...'hello']?",
+                    options: [
+                        "Convierte el string en array de caracteres",
+                        "Error",
+                        "Copia el string",
+                        "No hace nada"
+                    ],
+                    correct: 0
+                }
+            ],
+
+            // TEMA 9: Módulos ES6 (20 preguntas)
+            "modulos": [
+                {
+                    question: "¿Qué palabra clave se usa para exportar?",
+                    options: [
+                        "export",
+                        "module.exports",
+                        "exports",
+                        "send"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué palabra clave se usa para importar?",
+                    options: [
+                        "import",
+                        "require",
+                        "include",
+                        "load"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cómo se exporta por defecto?",
+                    options: [
+                        "export default valor",
+                        "default export valor",
+                        "export valor default",
+                        "module.exports = valor"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cómo se importa una exportación por defecto?",
+                    options: [
+                        "import nombre from './archivo'",
+                        "import { nombre } from './archivo'",
+                        "import * as nombre from './archivo'",
+                        "require('./archivo')"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cómo se importan exports nombrados?",
+                    options: [
+                        "import { a, b } from './archivo'",
+                        "import a, b from './archivo'",
+                        "import * from './archivo'",
+                        "import './archivo' as { a, b }"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace import * as obj from './archivo'?",
+                    options: [
+                        "Importa todo en el objeto obj",
+                        "Importa por defecto",
+                        "Error de sintaxis",
+                        "No importa nada"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden convivir export default y exports nombrados?",
+                    options: [
+                        "No",
+                        "Sí",
+                        "Solo uno a la vez",
+                        "Solo en CommonJS"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué atributo se añade a <script> para usar módulos?",
+                    options: [
+                        "type='module'",
+                        "module='true'",
+                        "es6='true'",
+                        "import='true'"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Los módulos ES6 se ejecutan en modo estricto?",
+                    options: [
+                        "No",
+                        "Sí, automáticamente",
+                        "Solo si se indica",
+                        "Depende del navegador"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Se puede renombrar al importar?",
+                    options: [
+                        "No",
+                        "Sí, import { old as new } from './archivo'",
+                        "Solo al exportar",
+                        "Solo en CommonJS"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Se puede renombrar al exportar?",
+                    options: [
+                        "No",
+                        "Sí, export { old as new }",
+                        "Solo al importar",
+                        "Solo con default"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué son los dynamic imports?",
+                    options: [
+                        "import() que devuelve una promesa",
+                        "Imports que cambian",
+                        "Imports condicionales",
+                        "No existen"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cómo se hace un import dinámico?",
+                    options: [
+                        "import('./archivo').then(...)",
+                        "dynamic import('./archivo')",
+                        "import dynamic './archivo'",
+                        "No se puede"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Los imports se elevan (hoisting)?",
+                    options: [
+                        "No",
+                        "Sí, se procesan antes del código",
+                        "Solo los nombrados",
+                        "Solo los default"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Pueden usarse imports en bloques condicionales?",
+                    options: [
+                        "No, los imports estáticos no",
+                        "Sí, siempre",
+                        "Solo con require",
+                        "Solo en NodeJS"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace export { a, b }?",
+                    options: [
+                        "Exporta a y b nombrados",
+                        "Exporta por defecto",
+                        "Exporta como objeto",
+                        "Error"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Se puede tener más de un export default?",
+                    options: [
+                        "No",
+                        "Sí",
+                        "Solo dos",
+                        "Ilimitados"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué devuelve import()?",
+                    options: [
+                        "Una promesa",
+                        "El módulo directamente",
+                        "undefined",
+                        "Error"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Funcionan los módulos con file://??",
+                    options: [
+                        "No, por CORS",
+                        "Sí, sin problemas",
+                        "Solo en Chrome",
+                        "Solo con flag"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué diferencia hay entre ES6 modules y CommonJS?",
+                    options: [
+                        "ES6 usa import/export, CommonJS require/module.exports",
+                        "No hay diferencia",
+                        "ES6 es más lento",
+                        "CommonJS no existe"
+                    ],
+                    correct: 0
+                }
+            ],
+
+            // TEMA 10: Array y String Methods (20 preguntas)
+            "array-methods": [
+                {
+                    question: "¿Qué hace map()?",
+                    options: [
+                        "Transforma cada elemento y devuelve nuevo array",
+                        "Filtra elementos",
+                        "Reduce a un valor",
+                        "Busca un elemento"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace filter()?",
+                    options: [
+                        "Filtra elementos según una condición",
+                        "Transforma elementos",
+                        "Reduce a un valor",
+                        "Busca un elemento"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace reduce()?",
+                    options: [
+                        "Reduce el array a un único valor",
+                        "Filtra elementos",
+                        "Transforma elementos",
+                        "Busca un elemento"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace find()?",
+                    options: [
+                        "Devuelve el primer elemento que cumple la condición",
+                        "Devuelve todos los que cumplen",
+                        "Devuelve el índice",
+                        "Devuelve booleano"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace findIndex()?",
+                    options: [
+                        "Devuelve el índice del primer elemento que cumple la condición",
+                        "Devuelve el elemento",
+                        "Devuelve todos los índices",
+                        "Devuelve booleano"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace forEach()?",
+                    options: [
+                        "Ejecuta una función para cada elemento",
+                        "Devuelve nuevo array",
+                        "Filtra elementos",
+                        "Reduce a un valor"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué devuelve forEach()?",
+                    options: [
+                        "undefined",
+                        "Nuevo array",
+                        "El array original",
+                        "Un valor"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace some()?",
+                    options: [
+                        "Devuelve true si al menos un elemento cumple la condición",
+                        "Devuelve true si todos cumplen",
+                        "Devuelve los elementos que cumplen",
+                        "Filtra elementos"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace every()?",
+                    options: [
+                        "Devuelve true si todos los elementos cumplen la condición",
+                        "Devuelve true si al menos uno cumple",
+                        "Devuelve los elementos",
+                        "Filtra elementos"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace includes()?",
+                    options: [
+                        "Devuelve true si el array contiene el elemento",
+                        "Incluye un elemento",
+                        "Devuelve el índice",
+                        "Filtra elementos"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace indexOf()?",
+                    options: [
+                        "Devuelve el índice de la primera ocurrencia o -1",
+                        "Devuelve el elemento",
+                        "Devuelve true/false",
+                        "Devuelve todos los índices"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace slice()?",
+                    options: [
+                        "Devuelve una copia superficial de una porción del array",
+                        "Modifica el array original",
+                        "Elimina elementos",
+                        "Añade elementos"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace splice()?",
+                    options: [
+                        "Modifica el array eliminando/añadiendo elementos",
+                        "Devuelve una copia",
+                        "Solo elimina",
+                        "Solo añade"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cuál es la diferencia entre slice y splice?",
+                    options: [
+                        "slice no modifica el original, splice sí",
+                        "No hay diferencia",
+                        "splice no existe",
+                        "slice modifica"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace concat()?",
+                    options: [
+                        "Concatena arrays",
+                        "Modifica el array original",
+                        "Elimina elementos",
+                        "Filtra elementos"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace join()?",
+                    options: [
+                        "Une los elementos del array en un string",
+                        "Une arrays",
+                        "Separa strings",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace split()?",
+                    options: [
+                        "Divide un string en un array",
+                        "Divide un array",
+                        "Une strings",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace reverse()?",
+                    options: [
+                        "Invierte el array (modifica el original)",
+                        "Devuelve copia invertida",
+                        "Ordena el array",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace sort()?",
+                    options: [
+                        "Ordena el array (modifica el original)",
+                        "Devuelve copia ordenada",
+                        "Invierte el array",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden encadenarse métodos de array?",
+                    options: [
+                        "No",
+                        "Sí, si devuelven array",
+                        "Solo map y filter",
+                        "Solo reduce"
+                    ],
+                    correct: 1
+                }
+            ],
+
+            // TEMA 11: Callbacks y Promesas (20 preguntas)
+            "callbacks-promesas": [
+                {
+                    question: "¿Qué es un callback?",
+                    options: [
+                        "Una función pasada como argumento",
+                        "Una llamada de vuelta",
+                        "Un tipo de variable",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es el callback hell?",
+                    options: [
+                        "Callbacks anidados que dificultan la lectura",
+                        "Un error de callbacks",
+                        "Callbacks en bucle",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué es una promesa?",
+                    options: [
+                        "Un objeto que representa el resultado futuro de una operación",
+                        "Una función asíncrona",
+                        "Un callback mejorado",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué estados puede tener una promesa?",
+                    options: [
+                        "pending, fulfilled, rejected",
+                        "start, running, end",
+                        "init, process, finish",
+                        "Solo dos estados"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace then()?",
+                    options: [
+                        "Maneja el resultado de una promesa resuelta",
+                        "Crea una promesa",
+                        "Cancela una promesa",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace catch()?",
+                    options: [
+                        "Maneja errores de una promesa",
+                        "Captura valores",
+                        "Crea una promesa",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace finally()?",
+                    options: [
+                        "Se ejecuta siempre, haya error o no",
+                        "Finaliza la promesa",
+                        "Cancela la promesa",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden encadenarse promesas?",
+                    options: [
+                        "No",
+                        "Sí",
+                        "Solo dos",
+                        "Solo con async/await"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué devuelve then()?",
+                    options: [
+                        "Una nueva promesa",
+                        "El valor resuelto",
+                        "undefined",
+                        "Un callback"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace Promise.all()?",
+                    options: [
+                        "Espera a que todas las promesas se resuelvan",
+                        "Ejecuta todas las promesas",
+                        "Rechaza todas las promesas",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué pasa si una promesa falla en Promise.all()?",
+                    options: [
+                        "Se rechaza todo",
+                        "Continúa con las demás",
+                        "Se ignora el error",
+                        "No hace nada"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace Promise.race()?",
+                    options: [
+                        "Devuelve la primera promesa que se resuelva o rechace",
+                        "Ejecuta promesas en paralelo",
+                        "Espera a todas",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cómo se crea una promesa?",
+                    options: [
+                        "new Promise((resolve, reject) => {})",
+                        "Promise.create()",
+                        "async function",
+                        "No se puede crear"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace resolve()?",
+                    options: [
+                        "Resuelve la promesa con un valor",
+                        "Rechaza la promesa",
+                        "Crea una promesa",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace reject()?",
+                    options: [
+                        "Rechaza la promesa con un error",
+                        "Resuelve la promesa",
+                        "Cancela la promesa",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden las promesas cambiar de estado?",
+                    options: [
+                        "No, una vez resueltas o rechazadas son inmutables",
+                        "Sí, múltiples veces",
+                        "Solo una vez más",
+                        "Depende"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace Promise.resolve()?",
+                    options: [
+                        "Crea una promesa ya resuelta",
+                        "Resuelve cualquier promesa",
+                        "Espera a que se resuelva",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace Promise.reject()?",
+                    options: [
+                        "Crea una promesa ya rechazada",
+                        "Rechaza cualquier promesa",
+                        "Espera a que se rechace",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Son las promesas síncronas o asíncronas?",
+                    options: [
+                        "Asíncronas",
+                        "Síncronas",
+                        "Depende",
+                        "Ambas"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Pueden manejarse errores con try/catch en promesas?",
+                    options: [
+                        "No, usar catch()",
+                        "Sí, siempre",
+                        "Solo con async/await",
+                        "Solo con then()"
+                    ],
+                    correct: 2
+                }
+            ],
+
+            // TEMA 12: Async/Await y Fetch (20 preguntas)
+            "async-await": [
+                {
+                    question: "¿Qué hace la palabra 'async' antes de una función?",
+                    options: [
+                        "La convierte en función asíncrona que devuelve promesa",
+                        "La hace más rápida",
+                        "La ejecuta en paralelo",
+                        "No hace nada"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace 'await'?",
+                    options: [
+                        "Pausa la ejecución hasta que la promesa se resuelva",
+                        "Crea una promesa",
+                        "Cancela la promesa",
+                        "No hace nada"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Puede usarse 'await' fuera de una función async?",
+                    options: [
+                        "No",
+                        "Sí, en top-level en módulos",
+                        "Sí, siempre",
+                        "Solo con promesas"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué devuelve una función async sin return?",
+                    options: [
+                        "Promise<undefined>",
+                        "undefined",
+                        "null",
+                        "Error"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cómo se manejan errores con async/await?",
+                    options: [
+                        "Con try/catch",
+                        "Con .catch()",
+                        "Con .error()",
+                        "No se pueden manejar"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué hace fetch()?",
+                    options: [
+                        "Realiza peticiones HTTP",
+                        "Obtiene datos locales",
+                        "Busca elementos",
+                        "No existe"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Qué devuelve fetch()?",
+                    options: [
+                        "Una promesa con la Response",
+                        "Los datos directamente",
+                        "Un string",
+                        "undefined"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "¿Cómo se obtiene el JSON de una Response?",
+                    options: [
+                        "response.json()",
+                        "response.data",
+                        "response.body",
+                        "JSON.parse(response)"
+                    ],
+                    correct: 0
+            },
+            {
+                question: "¿Qué método HTTP usa fetch por defecto?",
+                options: [
+                    "GET",
+                    "POST",
+                    "PUT",
+                    "DELETE"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se hace un POST con fetch?",
+                options: [
+                    "fetch(url, { method: 'POST', body: data })",
+                    "fetch.post(url, data)",
+                    "post(url, data)",
+                    "No se puede"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿fetch rechaza la promesa con errores HTTP 404 o 500?",
+                options: [
+                    "No, solo con errores de red",
+                    "Sí, siempre",
+                    "Solo 500",
+                    "Solo 404"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se comprueba si la respuesta fue exitosa?",
+                options: [
+                    "response.ok",
+                    "response.success",
+                    "response.status === 200",
+                    "try/catch"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace response.text()?",
+                options: [
+                    "Devuelve el cuerpo como texto",
+                    "Devuelve el cuerpo como JSON",
+                    "Devuelve los headers",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Pueden ejecutarse múltiples await en paralelo?",
+                options: [
+                    "No, son secuenciales",
+                    "Sí, con Promise.all()",
+                    "Sí, siempre",
+                    "No se puede hacer"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué hace await Promise.all([p1, p2])?",
+                options: [
+                    "Espera a que ambas promesas se resuelvan",
+                    "Ejecuta p1 y luego p2",
+                    "Rechaza ambas",
+                    "No funciona"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Se puede usar async/await con callbacks?",
+                options: [
+                    "No directamente, hay que convertir a promesas",
+                    "Sí, siempre",
+                    "Solo con setTimeout",
+                    "No se puede"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es mejor: promesas o async/await?",
+                options: [
+                    "async/await es azúcar sintáctico sobre promesas",
+                    "Promesas son más rápidas",
+                    "async/await es diferente",
+                    "No hay diferencia"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Pueden anidarse funciones async?",
+                options: [
+                    "No",
+                    "Sí",
+                    "Solo dos niveles",
+                    "Solo con promesas"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué pasa si no se usa await con una promesa?",
+                options: [
+                    "Se devuelve la promesa sin esperar",
+                    "Error",
+                    "Se espera automáticamente",
+                    "No hace nada"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Puede retornarse un await?",
+                options: [
+                    "No es necesario, return promesa es equivalente",
+                    "Sí, siempre",
+                    "No se puede",
+                    "Solo en funciones async"
+                ],
+                correct: 0
+            }
+        ],
+
+        // TEMA 13: LocalStorage y SessionStorage (20 preguntas)
+        "storage": [
+            {
+                question: "¿Qué es localStorage?",
+                options: [
+                    "API para almacenar datos en el navegador sin fecha de expiración",
+                    "Base de datos local",
+                    "Cookie mejorada",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es sessionStorage?",
+                options: [
+                    "API para almacenar datos que se borran al cerrar la pestaña",
+                    "Lo mismo que localStorage",
+                    "Una sesión de usuario",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es la capacidad de localStorage?",
+                options: [
+                    "Aproximadamente 5-10 MB",
+                    "Ilimitada",
+                    "1 MB",
+                    "100 KB"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se guarda un valor en localStorage?",
+                options: [
+                    "localStorage.setItem(key, value)",
+                    "localStorage.set(key, value)",
+                    "localStorage.save(key, value)",
+                    "localStorage[key] = value solamente"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se obtiene un valor de localStorage?",
+                options: [
+                    "localStorage.getItem(key)",
+                    "localStorage.get(key)",
+                    "localStorage.read(key)",
+                    "localStorage[key] solamente"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se elimina un item de localStorage?",
+                options: [
+                    "localStorage.removeItem(key)",
+                    "localStorage.delete(key)",
+                    "localStorage.remove(key)",
+                    "delete localStorage[key] solamente"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se borra todo el localStorage?",
+                options: [
+                    "localStorage.clear()",
+                    "localStorage.deleteAll()",
+                    "localStorage.reset()",
+                    "No se puede"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué tipo de datos almacena localStorage?",
+                options: [
+                    "Solo strings",
+                    "Cualquier tipo",
+                    "Solo números",
+                    "Solo objetos"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se almacena un objeto en localStorage?",
+                options: [
+                    "JSON.stringify(obj) antes de guardar",
+                    "Directamente",
+                    "Con Object.save()",
+                    "No se puede"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se recupera un objeto de localStorage?",
+                options: [
+                    "JSON.parse(localStorage.getItem(key))",
+                    "localStorage.getObject(key)",
+                    "Directamente",
+                    "Object.parse()"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿localStorage es síncrono o asíncrono?",
+                options: [
+                    "Síncrono",
+                    "Asíncrono",
+                    "Depende",
+                    "Ambos"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿localStorage es compartido entre pestañas?",
+                options: [
+                    "Sí, del mismo origen",
+                    "No",
+                    "Solo sessionStorage",
+                    "Depende del navegador"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿sessionStorage es compartido entre pestañas?",
+                options: [
+                    "No, cada pestaña tiene el suyo",
+                    "Sí",
+                    "Solo localStorage",
+                    "Depende del navegador"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿localStorage respeta same-origin policy?",
+                options: [
+                    "Sí",
+                    "No",
+                    "Solo en HTTPS",
+                    "Depende"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuándo se borra sessionStorage?",
+                options: [
+                    "Al cerrar la pestaña o ventana",
+                    "Al cerrar el navegador",
+                    "Nunca",
+                    "Después de 24h"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Pueden almacenarse funciones en localStorage?",
+                options: [
+                    "No, solo datos primitivos y serializables",
+                    "Sí",
+                    "Solo con eval()",
+                    "Solo funciones flecha"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Hay evento cuando cambia localStorage?",
+                options: [
+                    "Sí, el evento 'storage'",
+                    "No",
+                    "Solo en sessionStorage",
+                    "Solo con addEventListener"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿El evento storage se dispara en la misma pestaña?",
+                options: [
+                    "No, solo en otras pestañas del mismo origen",
+                    "Sí, siempre",
+                    "Depende",
+                    "Solo en localStorage"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿localStorage es seguro para datos sensibles?",
+                options: [
+                    "No, es accesible por JavaScript",
+                    "Sí, está encriptado",
+                    "Solo en HTTPS",
+                    "Solo con cifrado manual"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué pasa si el localStorage está lleno?",
+                options: [
+                    "Lanza una excepción QuotaExceededError",
+                    "Borra datos antiguos",
+                    "No guarda nada",
+                    "Avisa al usuario"
+                ],
+                correct: 0
+            }
+        ],
+
+        // TEMA 14: APIs del Navegador (20 preguntas)
+        "apis-navegador": [
+            {
+                question: "¿Qué es la Geolocation API?",
+                options: [
+                    "API para obtener la ubicación del usuario",
+                    "API para mapas",
+                    "API para GPS",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se obtiene la ubicación con Geolocation?",
+                options: [
+                    "navigator.geolocation.getCurrentPosition()",
+                    "navigator.getLocation()",
+                    "geolocation.get()",
+                    "window.location.get()"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace History.pushState()?",
+                options: [
+                    "Añade una entrada al historial sin recargar",
+                    "Recarga la página",
+                    "Retrocede en el historial",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace History.replaceState()?",
+                options: [
+                    "Reemplaza la entrada actual del historial",
+                    "Añade una entrada",
+                    "Borra el historial",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es un Custom Element?",
+                options: [
+                    "Elemento HTML personalizado",
+                    "Un div con clase",
+                    "Un componente",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se define un Custom Element?",
+                options: [
+                    "customElements.define('mi-elemento', MiClase)",
+                    "document.defineElement()",
+                    "Element.create()",
+                    "No se puede"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es Shadow DOM?",
+                options: [
+                    "DOM encapsulado y aislado",
+                    "DOM oculto",
+                    "DOM secundario",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se crea un Shadow DOM?",
+                options: [
+                    "element.attachShadow({mode: 'open'})",
+                    "element.createShadow()",
+                    "new ShadowDOM()",
+                    "No se puede"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Los estilos CSS del documento afectan al Shadow DOM?",
+                options: [
+                    "No, está aislado",
+                    "Sí, siempre",
+                    "Solo algunos",
+                    "Depende del modo"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es un template HTML?",
+                options: [
+                    "Elemento <template> que contiene HTML inerte",
+                    "Una clase de CSS",
+                    "Un string de HTML",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿El contenido de <template> se renderiza?",
+                options: [
+                    "No, hasta que se clone e inserte",
+                    "Sí, siempre",
+                    "Solo en Shadow DOM",
+                    "Solo con JS"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es un slot en Web Components?",
+                options: [
+                    "Marcador para insertar contenido",
+                    "Un tipo de variable",
+                    "Un evento",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace Notification API?",
+                options: [
+                    "Muestra notificaciones del sistema",
+                    "Notifica errores",
+                    "Envía emails",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Requiere permisos la Geolocation API?",
+                options: [
+                    "Sí, del usuario",
+                    "No",
+                    "Solo en HTTPS",
+                    "Solo en producción"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace window.history.back()?",
+                options: [
+                    "Retrocede una página en el historial",
+                    "Borra el historial",
+                    "Avanza una página",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace window.history.forward()?",
+                options: [
+                    "Avanza una página en el historial",
+                    "Retrocede",
+                    "Recarga",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Pueden los Custom Elements extender elementos nativos?",
+                options: [
+                    "Sí, pero con limitaciones",
+                    "No",
+                    "Solo <div>",
+                    "Solo <span>"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Los Custom Elements tienen ciclo de vida?",
+                options: [
+                    "Sí, con callbacks como connectedCallback",
+                    "No",
+                    "Solo en React",
+                    "Solo en Vue"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace Web Workers API?",
+                options: [
+                    "Ejecuta scripts en hilos en segundo plano",
+                    "Trabaja con servicios",
+                    "Crea trabajadores",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Los Web Workers tienen acceso al DOM?",
+                options: [
+                    "No",
+                    "Sí, total",
+                    "Solo lectura",
+                    "Solo con permisos"
+                ],
+                correct: 0
+            }
+        ],
+
+        // TEMA 15: Expresiones Regulares (20 preguntas)
+        "regex": [
+            {
+                question: "¿Qué son las expresiones regulares?",
+                options: [
+                    "Patrones para buscar y manipular texto",
+                    "Expresiones matemáticas",
+                    "Funciones regulares",
+                    "No existen"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se crea una regex en JS?",
+                options: [
+                    "/patrón/ o new RegExp('patrón')",
+                    "regex('patrón')",
+                    "RegExp.create()",
+                    "No se puede"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace el flag 'g'?",
+                options: [
+                    "Búsqueda global (todas las coincidencias)",
+                    "Busca grupos",
+                    "Genera resultados",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace el flag 'i'?",
+                options: [
+                    "Ignora mayúsculas/minúsculas",
+                    "Busca índices",
+                    "Invierte el patrón",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace el flag 'm'?",
+                options: [
+                    "Modo multilínea (^ y $ funcionan en cada línea)",
+                    "Busca múltiples patrones",
+                    "Modo múltiple",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué significa '.' en regex?",
+                options: [
+                    "Cualquier carácter excepto salto de línea",
+                    "Un punto literal",
+                    "Fin de patrón",
+                    "Separador"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué significa '^' en regex?",
+                options: [
+                    "Inicio de línea/string",
+                    "Exponente",
+                    "NOT",
+                    "Cualquier carácter"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué significa '$' en regex?",
+                options: [
+                    "Final de línea/string",
+                    "Dólar literal",
+                    "Variable",
+                    "Cualquier carácter"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué significa '*' en regex?",
+                options: [
+                    "0 o más repeticiones",
+                    "Multiplicación",
+                    "Cualquier carácter",
+                    "Exactamente una vez"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué significa '+' en regex?",
+                options: [
+                    "1 o más repeticiones",
+                    "Suma",
+                    "Concatenación",
+                    "0 o más"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué significa '?' en regex?",
+                options: [
+                    "0 o 1 repetición (opcional)",
+                    "Pregunta",
+                    "Cualquier carácter",
+                    "Grupo"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué significa '\\d' en regex?",
+                options: [
+                    "Cualquier dígito (0-9)",
+                    "La letra d",
+                    "Delete",
+                    "Doble backslash"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué significa '\\w' en regex?",
+                options: [
+                    "Cualquier carácter alfanumérico o _",
+                    "Espacio en blanco",
+                    "La letra w",
+                    "Word"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué significa '\\s' en regex?",
+                options: [
+                    "Cualquier espacio en blanco",
+                    "La letra s",
+                    "Start",
+                    "String"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace [abc] en regex?",
+                options: [
+                    "Coincide con a, b o c",
+                    "Array",
+                    "Grupo",
+                    "Rango"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace [^abc] en regex?",
+                options: [
+                    "Cualquier carácter excepto a, b o c",
+                    "Array negativo",
+                    "Inicio",
+                    "Grupo invertido"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace {n} en regex?",
+                options: [
+                    "Exactamente n repeticiones",
+                    "Rango de n",
+                    "Variable n",
+                    "Grupo n"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace {n,m} en regex?",
+                options: [
+                    "Entre n y m repeticiones",
+                    "Suma de n y m",
+                    "Rango numérico",
+                    "Array"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace test() en regex?",
+                options: [
+                    "Comprueba si hay coincidencia (devuelve boolean)",
+                    "Ejecuta tests",
+                    "Reemplaza texto",
+                    "Busca coincidencias"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace match() en strings con regex?",
+                options: [
+                    "Devuelve array con coincidencias",
+                    "Comprueba coincidencias",
+                    "Reemplaza texto",
+                    "Busca índices"
+                ],
+                correct: 0
+            }
+        ],
+
+        // TEMA 16: Componentes Web (20 preguntas)
+        "componentes-web": [
+            {
+                question: "¿Qué son los Web Components?",
+                options: [
+                    "Conjunto de APIs para crear elementos HTML reutilizables",
+                    "Componentes de React",
+                    "Librerías de JS",
+                    "No existen"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuáles son las tecnologías de Web Components?",
+                options: [
+                    "Custom Elements, Shadow DOM, Templates",
+                    "React, Vue, Angular",
+                    "HTML, CSS, JS",
+                    "Solo Custom Elements"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Los Web Components necesitan frameworks?",
+                options: [
+                    "No, son nativos del navegador",
+                    "Sí, necesitan React",
+                    "Sí, necesitan Vue",
+                    "Sí, necesitan Angular"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué método se usa para definir un Custom Element?",
+                options: [
+                    "customElements.define()",
+                    "document.createElement()",
+                    "Element.define()",
+                    "define()"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Los nombres de Custom Elements deben tener guion?",
+                options: [
+                    "Sí, es obligatorio",
+                    "No",
+                    "Opcional",
+                    "Depende del navegador"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es connectedCallback?",
+                options: [
+                    "Método del ciclo de vida cuando el elemento se añade al DOM",
+                    "Un evento",
+                    "Una función de conexión",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es disconnectedCallback?",
+                options: [
+                    "Método del ciclo de vida cuando el elemento se elimina del DOM",
+                    "Un evento de desconexión",
+                    "Una función de red",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace attributeChangedCallback?",
+                options: [
+                    "Se ejecuta cuando cambia un atributo observado",
+                    "Cambia atributos",
+                    "Valida atributos",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se declaran atributos observables?",
+                options: [
+                    "Con static get observedAttributes()",
+                    "Con attributeList",
+                    "Con watchAttributes",
+                    "Automáticamente"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace el elemento <slot>?",
+                options: [
+                    "Marca un lugar para insertar contenido",
+                    "Crea ranuras",
+                    "Agrupa elementos",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Pueden tener nombre los slots?",
+                options: [
+                    "Sí, con atributo name",
+                    "No",
+                    "Solo el default",
+                    "Solo sin nombre"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se usa un slot nombrado?",
+                options: [
+                    "<slot name='mi-slot'> y <span slot='mi-slot'>",
+                    "<slot id='mi-slot'>",
+                    "<slot='mi-slot'>",
+                    "No se puede"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿El Shadow DOM puede contener estilos?",
+                options: [
+                    "Sí, con <style>",
+                    "No",
+                    "Solo con link",
+                    "Solo inline"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Los estilos del documento afectan al Shadow DOM?",
+                options: [
+                    "No, está encapsulado",
+                    "Sí, todos",
+                    "Solo algunos",
+                    "Depende del modo"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Los estilos del Shadow DOM afectan al documento?",
+                options: [
+                    "No, están aislados",
+                    "Sí, todos",
+                    "Solo importantes",
+                    "Depende"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace template.content?",
+                options: [
+                    "Accede al contenido del <template>",
+                    "Crea contenido",
+                    "Valida contenido",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Se puede clonar un template?",
+                options: [
+                    "Sí, con cloneNode(true)",
+                    "No",
+                    "Solo una vez",
+                    "Solo con new"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Los Web Components son reutilizables?",
+                options: [
+                    "Sí, ese es su propósito",
+                    "No",
+                    "Solo una vez",
+                    "Solo en la misma página"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Pueden los Web Components tener propiedades?",
+                options: [
+                    "Sí, como cualquier clase",
+                    "No",
+                    "Solo atributos",
+                    "Solo métodos"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Pueden los Web Components disparar eventos?",
+                options: [
+                    "Sí, con dispatchEvent()",
+                    "No",
+                    "Solo eventos nativos",
+                    "Solo con librerías"
+                ],
+                correct: 0
+            }
+        ],
+
+        // TEMA 17: Vue.js Fundamentos (20 preguntas)
+        "vue-fundamentos": [
+            {
+                question: "¿Qué es Vue.js?",
+                options: [
+                    "Un framework progresivo de JavaScript",
+                    "Una librería de animaciones",
+                    "Un preprocesador",
+                    "Un lenguaje de programación"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se crea una instancia de Vue?",
+                options: [
+                    "new Vue({ opciones })",
+                    "Vue.create()",
+                    "createVue()",
+                    "Vue()"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es data en Vue?",
+                options: [
+                    "Función que devuelve el estado reactivo",
+                    "Los datos HTML",
+                    "Una base de datos",
+                    "Un atributo"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué son las directivas en Vue?",
+                options: [
+                    "Atributos especiales con prefijo v-",
+                    "Funciones directivas",
+                    "Instrucciones",
+                    "No existen"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace v-bind?",
+                options: [
+                    "Enlaza atributos a expresiones",
+                    "Une elementos",
+                    "Valida datos",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es el shorthand de v-bind?",
+                options: [
+                    ":",
+                    "@",
+                    "#",
+                    "&"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace v-model?",
+                options: [
+                    "Two-way data binding con inputs",
+                    "Define modelos",
+                    "Valida modelos",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace v-if?",
+                options: [
+                    "Renderizado condicional",
+                    "Validación",
+                    "Bucle",
+                    "Evento"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace v-for?",
+                options: [
+                    "Renderiza lista de elementos",
+                    "Bucle for tradicional",
+                    "Iteración de objetos",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace v-on?",
+                options: [
+                    "Escucha eventos",
+                    "Activa elementos",
+                    "Valida eventos",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es el shorthand de v-on?",
+                options: [
+                    "@",
+                    ":",
+                    "#",
+                    "&"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué son los métodos en Vue?",
+                options: [
+                    "Funciones definidas en la opción methods",
+                    "Métodos HTTP",
+                    "Métodos de clase",
+                    "No existen"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué son las computed properties?",
+                options: [
+                    "Propiedades calculadas y cacheadas",
+                    "Propiedades computadas",
+                    "Variables calculadas",
+                    "No existen"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuándo se recalcula una computed property?",
+                options: [
+                    "Cuando cambian sus dependencias reactivas",
+                    "Siempre",
+                    "Nunca",
+                    "Manualmente"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué son los watchers?",
+                options: [
+                    "Observadores que reaccionan a cambios de datos",
+                    "Vigilantes",
+                    "Validadores",
+                    "No existen"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué interpolación usa Vue por defecto?",
+                options: [
+                    "{{ expresión }}",
+                    "${expresión}",
+                    "<% expresión %>",
+                    "[[expresión]]"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace v-show?",
+                options: [
+                    "Muestra/oculta con CSS (display)",
+                    "Lo mismo que v-if",
+                    "Valida visibilidad",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es la diferencia entre v-if y v-show?",
+                options: [
+                    "v-if no renderiza, v-show usa display:none",
+                    "No hay diferencia",
+                    "v-show es más rápido siempre",
+                    "v-if no existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Se puede usar JavaScript en las plantillas?",
+                options: [
+                    "Sí, expresiones simples",
+                    "No",
+                    "Solo funciones",
+                    "Todo tipo de código"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace v-html?",
+                options: [
+                    "Renderiza HTML sin escapar",
+                    "Valida HTML",
+                    "Crea HTML",
+                    "No existe"
+                ],
+                correct: 0
+            }
+        ],
+
+        // TEMA 18: Vue.js Componentes (20 preguntas)
+        "vue-componentes": [
+            {
+                question: "¿Qué son los componentes en Vue?",
+                options: [
+                    "Instancias reutilizables de Vue",
+                    "Piezas de HTML",
+                    "Funciones de Vue",
+                    "No existen"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se registra un componente global?",
+                options: [
+                    "Vue.component('nombre', opciones)",
+                    "new Vue.Component()",
+                    "registerComponent()",
+                    "component()"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué son los props?",
+                options: [
+                    "Datos que pasa el padre al hijo",
+                    "Propiedades CSS",
+                    "Propiedades HTML",
+                    "No existen"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Los props son mutables?",
+                options: [
+                    "No, son solo de lectura",
+                    "Sí, siempre",
+                    "Depende",
+                    "Solo en el padre"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se emite un evento a un componente padre?",
+                options: [
+                    "$emit('evento', datos)",
+                    "emit('evento')",
+                    "sendEvent()",
+                    "parent.event()"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué son los slots?",
+                options: [
+                    "Marcadores para distribuir contenido",
+                    "Ranuras de tiempo",
+                    "Variables",
+                    "No existen"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es un slot con nombre?",
+                options: [
+                    "Slot con atributo name para contenido específico",
+                    "Slot bautizado",
+                    "Slot con id",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué son los lifecycle hooks?",
+                options: [
+                    "Métodos del ciclo de vida del componente",
+                    "Ganchos de ciclo",
+                    "Eventos",
+                    "No existen"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuándo se ejecuta created()?",
+                options: [
+                    "Después de crear la instancia",
+                    "Antes de montar",
+                    "Después de montar",
+                    "Al destruir"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuándo se ejecuta mounted()?",
+                options: [
+                    "Después de montar el componente en el DOM",
+                    "Antes de crear",
+                    "Al actualizar",
+                    "Al destruir"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuándo se ejecuta updated()?",
+                options: [
+                    "Después de actualizar el DOM reactivo",
+                    "Al crear",
+                    "Al montar",
+                    "Al destruir"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuándo se ejecuta beforeDestroy()?",
+                options: [
+                    "Antes de destruir la instancia",
+                    "Al crear",
+                    "Al montar",
+                    "Después de destruir"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Pueden los componentes tener su propio estado?",
+                options: [
+                    "Sí, con data()",
+                    "No",
+                    "Solo con Vuex",
+                    "Solo el root"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es un Single File Component?",
+                options: [
+                    "Archivo .vue con template, script y style",
+                    "Componente de un solo uso",
+                    "Componente sencillo",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Los estilos en un SFC pueden ser scoped?",
+                options: [
+                    "Sí, con <style scoped>",
+                    "No",
+                    "Solo globales",
+                    "Siempre son scoped"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace scoped en los estilos?",
+                options: [
+                    "Los estilos solo afectan al componente",
+                    "Valida CSS",
+                    "Agrupa estilos",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Pueden los componentes ser recursivos?",
+                options: [
+                    "Sí",
+                    "No",
+                    "Solo con Vuex",
+                    "Solo globales"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es $parent?",
+                options: [
+                    "Referencia al componente padre",
+                    "Función parent",
+                    "Prop parent",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es $refs?",
+                options: [
+                    "Objeto con referencias a elementos/componentes",
+                    "Array de referencias",
+                    "Función de referencia",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Se puede validar el tipo de los props?",
+                options: [
+                    "Sí, con type, required, default, validator",
+                    "No",
+                    "Solo type",
+                    "Solo required"
+                ],
+                correct: 0
+            }
+        ],
+
+        // TEMA 19: Angular y React (20 preguntas)
+        "angular-react": [
+            {
+                question: "¿Qué es Angular?",
+                options: [
+                    "Framework completo de Google para SPAs",
+                    "Librería de UI",
+                    "Framework de back-end",
+                    "Preprocesador"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué lenguaje usa Angular por defecto?",
+                options: [
+                    "TypeScript",
+                    "JavaScript",
+                    "Java",
+                    "CoffeeScript"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es React?",
+                options: [
+                    "Librería de JavaScript para construir UIs",
+                    "Framework completo",
+                    "Lenguaje de programación",
+                    "Base de datos"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Quién mantiene React?",
+                options: [
+                    "Meta (Facebook)",
+                    "Google",
+                    "Microsoft",
+                    "Twitter"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es JSX?",
+                options: [
+                    "Extensión de sintaxis JavaScript que permite escribir HTML",
+                    "Framework de JavaScript",
+                    "Librería de estilos",
+                    "Preprocesador"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿JSX es obligatorio en React?",
+                options: [
+                    "No, pero es muy recomendado",
+                    "Sí",
+                    "Solo en producción",
+                    "Solo con TypeScript"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué son los componentes en React?",
+                options: [
+                    "Funciones o clases que devuelven elementos React",
+                    "Solo clases",
+                    "Solo funciones",
+                    "Solo JSX"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es el estado en React?",
+                options: [
+                    "Datos internos del componente que pueden cambiar",
+                    "Estado de la aplicación",
+                    "Props",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué son las props en React?",
+                options: [
+                    "Datos inmutables pasados de padre a hijo",
+                    "Lo mismo que state",
+                    "Propiedades CSS",
+                    "No existen"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hook se usa para manejar estado en React?",
+                options: [
+                    "useState",
+                    "useEffect",
+                    "useContext",
+                    "useReducer"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace useEffect?",
+                options: [
+                    "Ejecuta efectos secundarios en componentes funcionales",
+                    "Maneja estado",
+                    "Crea efectos CSS",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Angular usa two-way data binding?",
+                options: [
+                    "Sí, con [(ngModel)]",
+                    "No",
+                    "Solo one-way",
+                    "Solo con RxJS"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿React usa two-way data binding?",
+                options: [
+                    "No, usa one-way data flow",
+                    "Sí",
+                    "Solo con Redux",
+                    "Depende"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es el Virtual DOM?",
+                options: [
+                    "Representación en memoria del DOM real para optimizar",
+                    "DOM falso",
+                    "DOM virtual de realidad aumentada",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿React usa Virtual DOM?",
+                options: [
+                    "Sí",
+                    "No",
+                    "Solo en producción",
+                    "Solo con Hooks"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Angular usa Virtual DOM?",
+                options: [
+                    "No, usa change detection",
+                    "Sí",
+                    "Solo en Ivy",
+                    "Depende"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué son las directivas en Angular?",
+                options: [
+                    "Clases que añaden comportamiento a elementos",
+                    "Funciones directivas",
+                    "Componentes",
+                    "Servicios"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es un servicio en Angular?",
+                options: [
+                    "Clase con lógica reutilizable inyectable",
+                    "API externa",
+                    "Componente",
+                    "Directiva"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es la inyección de dependencias?",
+                options: [
+                    "Patrón para proporcionar dependencias a clases",
+                    "Inyectar código",
+                    "Importar librerías",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Angular usa inyección de dependencias?",
+                options: [
+                    "Sí, nativamente",
+                    "No",
+                    "Solo con librerías",
+                    "Solo en servicios"
+                ],
+                correct: 0
+            }
+        ],
+
+        // TEMA 20: Webpack, NPM y Deploy (20 preguntas)
+        "webpack-npm": [
+            {
+                question: "¿Qué es NPM?",
+                options: [
+                    "Node Package Manager - gestor de paquetes",
+                    "Node Programming Module",
+                    "New Package Manager",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué archivo define las dependencias de un proyecto NPM?",
+                options: [
+                    "package.json",
+                    "npm.json",
+                    "dependencies.json",
+                    "config.json"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se instala una dependencia con NPM?",
+                options: [
+                    "npm install paquete",
+                    "npm add paquete",
+                    "npm get paquete",
+                    "npm download paquete"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es la diferencia entre dependencies y devDependencies?",
+                options: [
+                    "devDependencies solo para desarrollo, dependencies para producción",
+                    "No hay diferencia",
+                    "dependencies es más rápido",
+                    "devDependencies no existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace npm install?",
+                options: [
+                    "Instala todas las dependencias del package.json",
+                    "Instala NPM",
+                    "Crea package.json",
+                    "Actualiza NPM"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es Webpack?",
+                options: [
+                    "Module bundler que empaqueta archivos",
+                    "Framework de JavaScript",
+                    "Gestor de paquetes",
+                    "Editor de código"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace Webpack?",
+                options: [
+                    "Empaqueta módulos y assets para producción",
+                    "Ejecuta tests",
+                    "Crea componentes",
+                    "Valida código"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué son los loaders en Webpack?",
+                options: [
+                    "Transformadores de archivos (ej: Babel, CSS)",
+                    "Cargadores de módulos",
+                    "Plugins",
+                    "No existen"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué son los plugins en Webpack?",
+                options: [
+                    "Extensiones para tareas adicionales",
+                    "Lo mismo que loaders",
+                    "Módulos",
+                    "No existen"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué archivo configura Webpack?",
+                options: [
+                    "webpack.config.js",
+                    "config.js",
+                    "webpack.json",
+                    "build.config.js"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es el entry point en Webpack?",
+                options: [
+                    "Archivo inicial desde donde empieza el bundling",
+                    "Punto de salida",
+                    "Configuración",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es el output en Webpack?",
+                options: [
+                    "Configuración de dónde y cómo guardar el bundle",
+                    "Punto de entrada",
+                    "Resultado",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace npm run build?",
+                options: [
+                    "Ejecuta el script build definido en package.json",
+                    "Construye la aplicación automáticamente",
+                    "Instala dependencias",
+                    "Inicia el servidor"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace npm run dev?",
+                options: [
+                    "Ejecuta el script dev (normalmente servidor de desarrollo)",
+                    "Instala devDependencies",
+                    "Cambia a modo desarrollo",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es el tree shaking?",
+                options: [
+                    "Eliminación de código no usado en producción",
+                    "Organización de archivos",
+                    "Creación de árboles",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es la minificación?",
+                options: [
+                    "Reducir el tamaño del código eliminando espacios y renombrando",
+                    "Hacer el código más pequeño visualmente",
+                    "Comprimir archivos",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es un source map?",
+                options: [
+                    "Archivo que mapea código transformado al original",
+                    "Mapa del código fuente",
+                    "Documentación",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es el hot module replacement?",
+                options: [
+                    "Actualización de módulos sin recargar la página",
+                    "Reemplazo en caliente de código",
+                    "Modo de desarrollo",
+                    "No existe"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es Babel?",
+                options: [
+                    "Transpilador de JavaScript moderno a compatible",
+                    "Framework",
+                    "Gestor de paquetes",
+                    "Bundler"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué hace Babel?",
+                options: [
+                    "Convierte ES6+ a ES5 para compatibilidad",
+                    "Empaqueta módulos",
+                    "Valida sintaxis",
+                    "Ejecuta tests"
+                ],
+                correct: 0
+            }
+        ]
+    };
+
+    // ============================================
+    // CONFIGURACIÓN DE TEMAS
+    // ============================================
+
+    const topics = [
+        // CORE TOPICS (14 temas)
+        { id: "variables-tipos", name: "Variables, Tipos y Operadores", block: "core", number: 1 },
+        { id: "funciones", name: "Funciones Avanzadas", block: "core", number: 2 },
+        { id: "objetos", name: "Objetos y Prototipos", block: "core", number: 3 },
+        { id: "clases", name: "Clases y POO", block: "core", number: 4 },
+        { id: "dom", name: "DOM y Selectores", block: "core", number: 5 },
+        { id: "eventos", name: "Eventos", block: "core", number: 6 },
+        { id: "formularios", name: "Formularios y Validación", block: "core", number: 7 },
+        { id: "es6-features", name: "ES6+ Features", block: "core", number: 8 },
+        { id: "modulos", name: "Módulos ES6", block: "core", number: 9 },
+        { id: "array-methods", name: "Array y String Methods", block: "core", number: 10 },
+        { id: "callbacks-promesas", name: "Callbacks y Promesas", block: "core", number: 11 },
+        { id: "async-await", name: "Async/Await y Fetch", block: "core", number: 12 },
+        { id: "storage", name: "LocalStorage y SessionStorage", block: "core", number: 13 },
+        { id: "apis-navegador", name: "APIs del Navegador", block: "core", number: 14 },
+
+        // ADVANCED TOPICS (6 temas)
+        { id: "regex", name: "Expresiones Regulares", block: "advanced", number: 15 },
+        { id: "componentes-web", name: "Componentes Web", block: "advanced", number: 16 },
+        { id: "vue-fundamentos", name: "Vue.js Fundamentos", block: "advanced", number: 17 },
+        { id: "vue-componentes", name: "Vue.js Componentes", block: "advanced", number: 18 },
+        { id: "angular-react", name: "Angular y React", block: "advanced", number: 19 },
+        { id: "webpack-npm", name: "Webpack, NPM y Deploy", block: "advanced", number: 20 }
+    ];
+
+    // ============================================
+    // FRASES MOTIVADORAS (25 frases)
+    // ============================================
+
+    const motivationalQuotes = [
+        // Bushido (8)
+        { text: "El camino del guerrero se encuentra en la muerte. Cuando se trata de elegir entre la vida y la muerte, elige siempre la muerte.", author: "Bushido" },
+        { text: "La lealtad y el honor son más fuertes que la vida y la muerte.", author: "Bushido" },
+        { text: "Un samurái debe permanecer calmado en todo momento, incluso frente a una crisis inesperada.", author: "Bushido" },
+        { text: "El verdadero guerrero es aquel que conquista a sí mismo.", author: "Bushido" },
+        { text: "La victoria es para aquellos que tienen determinación inquebrantable.", author: "Bushido" },
+        { text: "Practica como si nunca fueras a ganar; lucha como si nunca fueras a perder.", author: "Bushido" },
+        { text: "El honor es más importante que la vida misma.", author: "Bushido" },
+        { text: "No temas a la muerte; teme vivir sin haber vivido con honor.", author: "Bushido" },
+
+        // El Arte de la Guerra (9)
+        { text: "La suprema excelencia consiste en quebrar la resistencia del enemigo sin luchar.", author: "El Arte de la Guerra - Sun Tzu" },
+        { text: "Conoce a tu enemigo y conócete a ti mismo; en cien batallas nunca serás derrotado.", author: "El Arte de la Guerra - Sun Tzu" },
+        { text: "Las oportunidades se multiplican a medida que se toman.", author: "El Arte de la Guerra - Sun Tzu" },
+        { text: "En medio del caos, también hay oportunidad.", author: "El Arte de la Guerra - Sun Tzu" },
+        { text: "Aquel que controla el campo de batalla antes de la llegada del enemigo está preparado.", author: "El Arte de la Guerra - Sun Tzu" },
+        { text: "El guerrero victorioso gana primero y entabla la batalla después.", author: "El Arte de la Guerra - Sun Tzu" },
+        { text: "La invencibilidad reside en la defensa; la posibilidad de victoria, en el ataque.", author: "El Arte de la Guerra - Sun Tzu" },
+        { text: "Cuando el enemigo está relajado, hazlo trabajar. Cuando está satisfecho, hazlo pasar hambre.", author: "El Arte de la Guerra - Sun Tzu" },
+        { text: "Pretende inferioridad y fomenta su arrogancia.", author: "El Arte de la Guerra - Sun Tzu" },
+
+        // El Libro de los 5 Anillos (8)
+        { text: "Acepta todo tal como es.", author: "El Libro de los Cinco Anillos - Miyamoto Musashi" },
+        { text: "No pienses deshonestamente.", author: "El Libro de los Cinco Anillos - Miyamoto Musashi" },
+        { text: "El Camino está en el entrenamiento.", author: "El Libro de los Cinco Anillos - Miyamoto Musashi" },
+        { text: "Familiarízate con todas las artes.", author: "El Libro de los Cinco Anillos - Miyamoto Musashi" },
+        { text: "Conoce los caminos de todas las profesiones.", author: "El Libro de los Cinco Anillos - Miyamoto Musashi" },
+        { text: "Desarrolla el discernimiento en todas las cosas.", author: "El Libro de los Cinco Anillos - Miyamoto Musashi" },
+        { text: "Percibe aquellas cosas que no pueden ser vistas.", author: "El Libro de los Cinco Anillos - Miyamoto Musashi" },
+        { text: "Presta atención incluso a las nimiedades.", author: "El Libro de los Cinco Anillos - Miyamoto Musashi" }
+    ];
+
+    // ============================================
+    // ESTADO DE LA APLICACIÓN
+    // ============================================
+
+    let currentTest = {
+        questions: [],
+        answers: {},
+        topicId: null,
+        submitted: false
+    };
+
+    // ============================================
+    // FUNCIONES PRINCIPALES
+    // ============================================
+
+    function init() {
+        renderTopics();
+    }
+
+    function renderTopics() {
+        const coreTopics = topics.filter(t => t.block === "core");
+        const advancedTopics = topics.filter(t => t.block === "advanced");
+
+        document.getElementById("core-topics").innerHTML = coreTopics.map(topic => `
+            <button class="topic-btn" onclick="startTest('${topic.id}')">
+                <span class="topic-number">Tema ${topic.number}</span>
+                <span class="topic-name">${topic.name}</span>
+                <span class="topic-count">(20 preguntas)</span>
+            </button>
+        `).join("");
+
+        document.getElementById("advanced-topics").innerHTML = advancedTopics.map(topic => `
+            <button class="topic-btn" onclick="startTest('${topic.id}')">
+                <span class="topic-number">Tema ${topic.number}</span>
+                <span class="topic-name">${topic.name}</span>
+                <span class="topic-count">(20 preguntas)</span>
+            </button>
+        `).join("");
+    }
+
+    function toggleBlock(blockId) {
+        const content = document.getElementById(`content-${blockId}`);
+        const arrow = document.getElementById(`arrow-${blockId}`);
+
+        content.classList.toggle("open");
+        arrow.classList.toggle("open");
+    }
+
+    function startTest(topicId) {
+        const topic = topics.find(t => t.id === topicId);
+        const allQuestions = questionsDB[topicId];
+
+        // Seleccionar 10 preguntas aleatorias
+        const selectedQuestions = getRandomQuestions(allQuestions, 10);
+
+        currentTest = {
+            questions: selectedQuestions,
+            answers: {},
+            topicId: topicId,
+            topicName: topic.name,
+            submitted: false
+        };
+
+        showQuiz();
+    }
+
+    function startMixedTest(type) {
+        let allQuestions = [];
+
+        if (type === "core") {
+            const coreTopicIds = topics.filter(t => t.block === "core").map(t => t.id);
+            coreTopicIds.forEach(id => {
+                allQuestions = allQuestions.concat(questionsDB[id]);
+            });
+        } else if (type === "advanced") {
+            const advancedTopicIds = topics.filter(t => t.block === "advanced").map(t => t.id);
+            advancedTopicIds.forEach(id => {
+                allQuestions = allQuestions.concat(questionsDB[id]);
+            });
+        } else if (type === "all") {
+            topics.forEach(topic => {
+                allQuestions = allQuestions.concat(questionsDB[topic.id]);
+            });
+        }
+
+        const selectedQuestions = getRandomQuestions(allQuestions, 10);
+
+        const testName = type === "core" ? "Test Mezclado CORE" :
+                         type === "advanced" ? "Test Mezclado AVANZADO" :
+                         "Test Mezclado COMPLETO";
+
+        currentTest = {
+            questions: selectedQuestions,
+            answers: {},
+            topicId: `mixed-${type}`,
+            topicName: testName,
+            submitted: false
+        };
+
+        showQuiz();
+    }
+
+    function getRandomQuestions(questions, count) {
+        const shuffled = [...questions].sort(() => Math.random() - 0.5);
+        return shuffled.slice(0, count);
+    }
+
+    function showQuiz() {
+        document.getElementById("menu").style.display = "none";
+        document.getElementById("quiz").style.display = "block";
+        document.getElementById("results").style.display = "none";
+
+        document.getElementById("quiz-title").textContent = currentTest.topicName;
+        updateProgress();
+        renderQuestions();
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById("questions-container");
+        container.innerHTML = currentTest.questions.map((q, index) => `
+            <div class="question-card">
+                <div class="question-number">Pregunta ${index + 1} de ${currentTest.questions.length}</div>
+                <div class="question-text">${q.question}</div>
+                <div class="options">
+                    ${q.options.map((option, optIndex) => `
+                        <div class="option" 
+                             onclick="selectOption(${index}, ${optIndex})"
+                             id="q${index}-opt${optIndex}">
+                            ${String.fromCharCode(97 + optIndex)}. ${option}
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+        `).join("");
+    }
+
+    function selectOption(questionIndex, optionIndex) {
+        if (currentTest.submitted) return;
+
+        // Limpiar selección anterior
+        for (let i = 0; i < 4; i++) {
+            const opt = document.getElementById(`q${questionIndex}-opt${i}`);
+            if (opt) opt.classList.remove("selected");
+        }
+
+        // Marcar nueva selección
+        const selected = document.getElementById(`q${questionIndex}-opt${optionIndex}`);
+        if (selected) selected.classList.add("selected");
+
+        currentTest.answers[questionIndex] = optionIndex;
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const answered = Object.keys(currentTest.answers).length;
+        const total = currentTest.questions.length;
+        const percentage = (answered / total) * 100;
+
+        document.getElementById("progress").style.width = percentage + "%";
+        document.getElementById("progress-text").textContent = `Pregunta ${answered} de ${total}`;
+
+        const submitBtn = document.getElementById("submit-btn");
+        submitBtn.disabled = answered < total;
+    }
+
+    function submitQuiz() {
+        currentTest.submitted = true;
+
+        let correct = 0;
+
+        currentTest.questions.forEach((q, index) => {
+            const userAnswer = currentTest.answers[index];
+            const correctAnswer = q.correct;
+
+            // Marcar todas las opciones
+            for (let i = 0; i < q.options.length; i++) {
+                const opt = document.getElementById(`q${index}-opt${i}`);
+                if (!opt) continue;
+
+                opt.style.cursor = "default";
+                opt.onclick = null;
+
+                if (i === correctAnswer) {
+                    opt.classList.add("correct");
+                } else if (i === userAnswer && i !== correctAnswer) {
+                    opt.classList.add("incorrect");
+                }
+            }
+
+            if (userAnswer === correctAnswer) {
+                correct++;
+            }
+        });
+
+        showResults(correct);
+    }
+
+    function showResults(correct) {
+        const total = currentTest.questions.length;
+        const percentage = Math.round((correct / total) * 100);
+
+        document.getElementById("score").textContent = `${correct}/${total} (${percentage}%)`;
+
+        // Frase motivadora aleatoria
+        const quote = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+        document.getElementById("quote").innerHTML = `
+            "${quote.text}"
+            <span class="quote-author">— ${quote.author}</span>
+        `;
+
+        document.getElementById("results").style.display = "block";
+        document.getElementById("submit-btn").style.display = "none";
+
+        // Scroll to results
+        document.getElementById("results").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function retryQuiz() {
+        if (currentTest.topicId.startsWith("mixed-")) {
+            const type = currentTest.topicId.split("-")[1];
+            startMixedTest(type);
+        } else {
+            startTest(currentTest.topicId);
+        }
+    }
+
+    function backToMenu() {
+        document.getElementById("menu").style.display = "block";
+        document.getElementById("quiz").style.display = "none";
+        document.getElementById("submit-btn").style.display = "block";
+
+        currentTest = {
+            questions: [],
+            answers: {},
+            topicId: null,
+            submitted: false
+        };
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ============================================
+    // INICIALIZACIÓN
+    // ============================================
+
+    window.onload = init;
+</script>
+</body>
+</html>
